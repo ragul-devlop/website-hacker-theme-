@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>HACKER UNIVERSE</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;700&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;background:#020408;color:#00ff88;font-family:'Share Tech Mono',monospace;overflow:hidden;cursor:none;}
+:root{--g:#00ff88;--c:#00e5ff;--p:#bf00ff;--r:#ff003c;--y:#ffe600;}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:#060d12}::-webkit-scrollbar-thumb{background:#00ff8833;border-radius:99px}
+@keyframes blink{50%{opacity:0}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:translateX(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes neonPulse{0%,100%{text-shadow:0 0 6px #00ff88,0 0 20px #00ff8866}50%{text-shadow:0 0 14px #00ff88,0 0 50px #00ff88}}
+@keyframes glitch1{0%,88%,100%{clip-path:none;transform:none}89%{clip-path:polygon(0 20%,100% 20%,100% 45%,0 45%);transform:translate(-4px,0)}}
+@keyframes glitch2{0%,82%,100%{clip-path:none;transform:none}83%{clip-path:polygon(0 55%,100% 55%,100% 80%,0 80%);transform:translate(4px,0)}}
+@keyframes scanMove{0%{top:-40%}100%{top:140%}}
+.page-anim{animation:fadeUp .45s cubic-bezier(.22,1,.36,1) both}
+.grid-bg{background-image:linear-gradient(rgba(0,255,136,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,136,.035) 1px,transparent 1px);background-size:38px 38px}
+.panel{background:rgba(0,0,0,.8);border:1px solid rgba(0,255,136,.15);border-radius:8px;backdrop-filter:blur(12px)}
+.panel-bar{display:flex;align-items:center;gap:.4rem;padding:.55rem .9rem;border-bottom:1px solid rgba(0,255,136,.1);background:rgba(0,255,136,.04);font-size:.62rem;color:rgba(0,255,136,.5);letter-spacing:.15em}
+.cyber-btn{font-family:'Share Tech Mono',monospace;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;padding:.55rem 1.3rem;border-radius:2px;background:transparent;cursor:pointer;border:1px solid currentColor;transition:transform .15s;position:relative;overflow:hidden}
+.cyber-btn:hover{transform:translateY(-2px)}
+.cyber-btn:active{transform:scale(.97)}
+.glitch-wrap{position:relative;display:inline-block}
+.glitch-wrap::before{content:attr(data-t);position:absolute;top:0;left:0;color:var(--r);animation:glitch1 3.5s infinite;pointer-events:none}
+.glitch-wrap::after{content:attr(data-t);position:absolute;top:0;left:0;color:var(--c);animation:glitch2 3.5s infinite;pointer-events:none}
+.scan-line{position:absolute;width:100%;height:30%;background:linear-gradient(to bottom,transparent,rgba(0,255,136,.04),transparent);pointer-events:none;animation:scanMove 4s linear infinite;z-index:1}
+.tag{display:inline-block;padding:.18rem .55rem;border:1px solid rgba(0,255,136,.35);border-radius:99px;font-size:.58rem;letter-spacing:.12em;color:var(--g);font-family:'Share Tech Mono',monospace;background:rgba(0,255,136,.07)}
+input[type=range]{accent-color:var(--g);width:100%}
+input[type=text]{background:transparent;border:none;outline:none;color:var(--g);font-family:'Share Tech Mono',monospace;font-size:.82rem;caret-color:var(--g);flex:1}
+canvas{display:block}
+</style>
+</head>
+<body>
+
+<div id="cur-ring" style="position:fixed;width:26px;height:26px;border:1.5px solid var(--c);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);box-shadow:0 0 8px var(--c),0 0 20px var(--c)55;mix-blend-mode:screen"></div>
+<div id="cur-dot"  style="position:fixed;width:4px;height:4px;background:var(--c);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);box-shadow:0 0 8px var(--c)"></div>
+
+<div class="grid-bg" style="display:flex;width:100vw;height:100vh;overflow:hidden">
+
+  <!-- SIDEBAR -->
+  <nav style="position:fixed;left:0;top:0;bottom:0;width:62px;background:rgba(2,4,8,.96);border-right:1px solid rgba(0,255,136,.12);display:flex;flex-direction:column;align-items:center;padding:.8rem 0;gap:.2rem;z-index:100;backdrop-filter:blur(20px)">
+    <div style="font-family:'Orbitron',sans-serif;font-size:.52rem;color:var(--g);letter-spacing:.1em;margin-bottom:.8rem;animation:neonPulse 3s infinite">H·U</div>
+    <div id="nav-btns" style="display:flex;flex-direction:column;align-items:center;gap:.2rem;width:100%"></div>
+    <div style="margin-top:auto;text-align:center">
+      <div style="width:5px;height:5px;border-radius:50%;background:var(--g);box-shadow:0 0 8px var(--g);margin:0 auto;animation:pulse 2s infinite"></div>
+      <div style="font-size:.36rem;color:rgba(0,255,136,.3);letter-spacing:.1em;margin-top:.25rem">LIVE</div>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main style="flex:1;margin-left:62px;height:100vh;overflow:hidden;position:relative">
+    <div class="scan-line"></div>
+    <div style="position:absolute;top:8px;left:8px;width:14px;height:14px;border-top:1px solid rgba(0,255,136,.4);border-left:1px solid rgba(0,255,136,.4);z-index:5;pointer-events:none"></div>
+    <div style="position:absolute;top:8px;right:8px;width:14px;height:14px;border-top:1px solid rgba(0,255,136,.4);border-right:1px solid rgba(0,255,136,.4);z-index:5;pointer-events:none"></div>
+    <div style="position:absolute;bottom:8px;left:8px;width:14px;height:14px;border-bottom:1px solid rgba(0,255,136,.4);border-left:1px solid rgba(0,255,136,.4);z-index:5;pointer-events:none"></div>
+    <div style="position:absolute;bottom:8px;right:8px;width:14px;height:14px;border-bottom:1px solid rgba(0,255,136,.4);border-right:1px solid rgba(0,255,136,.4);z-index:5;pointer-events:none"></div>
+    <div id="clk" style="position:absolute;top:9px;right:20px;z-index:10;font-size:.52rem;letter-spacing:.15em;color:rgba(0,255,136,.3)"></div>
+    <div id="pg-label" style="position:absolute;top:9px;left:16px;z-index:10;font-size:.52rem;letter-spacing:.25em;color:rgba(0,255,136,.22);text-transform:uppercase"></div>
+    <div id="page-area" style="width:100%;height:100%;overflow-y:auto;overflow-x:hidden;padding:.9rem .9rem .9rem .4rem"></div>
+  </main>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+
+/* ── CURSOR ── */
+let mx=-200,my=-200,rx=-200,ry=-200;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;$('cur-dot').style.left=mx+'px';$('cur-dot').style.top=my+'px';});
+(function loop(){rx+=(mx-rx)*.13;ry+=(my-ry)*.13;$('cur-ring').style.left=rx+'px';$('cur-ring').style.top=ry+'px';requestAnimationFrame(loop);})();
+
+/* ── CLOCK ── */
+setInterval(()=>{const e=$('clk');if(e)e.textContent=new Date().toLocaleTimeString('en-US',{hour12:false});},1000);
+
+/* ── PAGES ── */
+const PAGES=[
+  {id:'boot',    label:'BOOT',   icon:'⚡'},
+  {id:'dash',    label:'DASH',   icon:'◈'},
+  {id:'terminal',label:'TERM',   icon:'▶'},
+  {id:'matrix',  label:'MATRIX', icon:'◉'},
+  {id:'crypto',  label:'CRYPTO', icon:'₿'},
+  {id:'skills',  label:'SKILLS', icon:'◆'},
+  {id:'wave',    label:'SIGNAL', icon:'∿'},
+  {id:'decode',  label:'DECODE', icon:'⬡'},
+  {id:'about',   label:'ABOUT',  icon:'⊗'},
+];
+let cur='boot';
+
+function setNav(){
+  const nb=$('nav-btns');nb.innerHTML='';
+  PAGES.forEach(p=>{
+    const a=p.id===cur;
+    const b=document.createElement('button');
+    b.style.cssText=`width:46px;height:46px;border-radius:6px;border:none;background:${a?'rgba(0,255,136,.12)':'transparent'};cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;border-left:${a?'2px solid var(--g)':'2px solid transparent'};box-shadow:${a?'inset 0 0 16px rgba(0,255,136,.18)':'none'}`;
+    b.innerHTML=`<span style="font-size:.88rem;line-height:1">${p.icon}</span><span style="font-family:'Share Tech Mono',monospace;font-size:.36rem;letter-spacing:.08em;color:${a?'var(--g)':'rgba(255,255,255,.2)'};text-transform:uppercase">${p.label}</span>`;
+    b.onclick=()=>go(p.id);nb.appendChild(b);
+  });
+}
+
+function go(id){
+  cur=id;
+  const lbl=$('pg-label');if(lbl)lbl.textContent=PAGES.find(p=>p.id===id)?.label||'';
+  setNav();
+  const area=$('page-area');area.innerHTML='';area.scrollTop=0;
+  const w=document.createElement('div');w.className='page-anim';w.style.cssText='min-height:100%;width:100%';
+  area.appendChild(w);
+  if(RENDERS[id])RENDERS[id](w);
+}
+
+/* ══════════════════════════════════════════════
+   PAGE 1 — BOOT
+══════════════════════════════════════════════ */
+function renderBoot(root){
+  root.innerHTML=`<div style="height:100%;display:flex;align-items:center;justify-content:center;position:relative">
+    <canvas id="mat-cvs" style="position:absolute;inset:0;width:100%;height:100%;opacity:.2"></canvas>
+    <div class="panel" style="width:min(660px,92%);position:relative;z-index:2">
+      <div class="panel-bar"><span style="color:#ff5f57">●</span><span style="color:#febc2e">●</span><span style="color:#28c840">●</span><span style="margin-left:.5rem">root@hacker-os — bash</span></div>
+      <div id="boot-out" style="padding:1.2rem 1.4rem 1.6rem;font-size:clamp(.66rem,1.3vw,.84rem);line-height:2;min-height:280px"></div>
+    </div>
+  </div>`;
+  startMatrix($('mat-cvs'));
+  const LINES=[
+    {t:'HACKER_OS v4.2.1  ...  INITIALISING',c:'var(--g)'},{t:'[  OK  ] CPU × 16 cores @ 4.8GHz',c:'var(--g)'},
+    {t:'[  OK  ] RAM 65536 MB detected',c:'var(--g)'},{t:'[ WARN ] Firewall intercepted',c:'var(--y)'},
+    {t:'[  OK  ] TOR circuit → Tokyo',c:'var(--g)'},{t:'[ CRIT ] Intrusion on port 443',c:'var(--r)'},
+    {t:'[  OK  ] Counter-measure deployed',c:'var(--g)'},{t:'[  OK  ] Identity: [CLASSIFIED]',c:'var(--c)'},
+    {t:'',c:'var(--g)'},{t:'ACCESS GRANTED. Welcome back, Ghost.',c:'var(--g)'},
+  ];
+  let li=0,ci=0;
+  const out=$('boot-out');
+  const bcur=document.createElement('span');
+  bcur.style.cssText='display:inline-block;width:.48em;height:.9em;background:var(--g);vertical-align:middle;animation:blink .8s step-end infinite;box-shadow:0 0 6px var(--g)';
+  out.appendChild(bcur);
+  function next(){
+    if(li>=LINES.length){
+      bcur.remove();
+      const d=document.createElement('div');
+      d.style.cssText='margin-top:1.2rem;display:flex;gap:.8rem;flex-wrap:wrap';
+      d.innerHTML=`<button class="cyber-btn" onclick="go('dash')" style="color:#000;background:var(--g);border-color:var(--g);box-shadow:0 0 10px var(--g)55">ENTER SYSTEM →</button><button class="cyber-btn" onclick="go('terminal')" style="color:var(--c);border-color:var(--c)">OPEN TERMINAL</button>`;
+      out.appendChild(d);return;
+    }
+    const line=LINES[li];
+    if(ci===0){const sp=document.createElement('span');sp.id='cl';sp.style.color=line.c;sp.style.display='block';out.insertBefore(sp,bcur);}
+    const cl=out.querySelector('#cl');
+    if(ci<line.t.length){cl.textContent+=line.t[ci++];setTimeout(next,20+Math.random()*15);}
+    else{cl.removeAttribute('id');li++;ci=0;setTimeout(next,line.t.length?75:15);}
+  }
+  setTimeout(next,350);
+}
+
+function startMatrix(cvs){
+  if(!cvs)return;
+  const ctx=cvs.getContext('2d'),CHARS='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%アイウ',FS=13;
+  let drops;
+  function init(){cvs.width=cvs.offsetWidth;cvs.height=cvs.offsetHeight;drops=Array.from({length:Math.floor(cvs.width/FS)},()=>Math.random()*-50);}
+  function draw(){
+    ctx.fillStyle='rgba(2,4,8,.16)';ctx.fillRect(0,0,cvs.width,cvs.height);
+    drops.forEach((y,i)=>{const a=Math.random()*.8+.2;ctx.fillStyle=i%6===0?`rgba(0,229,255,${a})`:`rgba(0,255,136,${a})`;ctx.font=FS+'px Share Tech Mono';ctx.fillText(CHARS[Math.floor(Math.random()*CHARS.length)],i*FS,y*FS);if(y*FS>cvs.height&&Math.random()>.97)drops[i]=0;drops[i]+=.45;});
+  }
+  try{new ResizeObserver(init).observe(cvs);}catch(e){}
+  init();setInterval(draw,40);
+}
+
+/* ══════════════════════════════════════════════
+   PAGE 2 — DASHBOARD
+══════════════════════════════════════════════ */
+let dashIv=null;
+function renderDash(root){
+  root.innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.8rem;height:100%;grid-template-rows:auto auto 1fr auto">
+    <div class="panel" id="sp1" style="text-align:center;padding:1rem .5rem"></div>
+    <div class="panel" id="sp2" style="text-align:center;padding:1rem .5rem"></div>
+    <div class="panel" id="sp3" style="text-align:center;padding:1rem .5rem"></div>
+    <div class="panel" style="grid-column:span 2;padding:.9rem">
+      <div style="font-size:.6rem;color:rgba(0,255,136,.45);letter-spacing:.2em;margin-bottom:.5rem">CPU LOAD — REAL-TIME</div>
+      <canvas id="cpu-cvs" style="width:100%;height:80px"></canvas>
+    </div>
+    <div class="panel" style="padding:.9rem">
+      <div style="font-size:.6rem;color:rgba(191,0,255,.45);letter-spacing:.2em;margin-bottom:.6rem">SYSTEM STATUS</div>
+      <div id="sys-st"></div>
+    </div>
+    <div class="panel" style="grid-column:span 2;padding:.9rem;overflow:hidden">
+      <div style="font-size:.6rem;color:rgba(0,229,255,.45);letter-spacing:.2em;margin-bottom:.5rem">LIVE EVENT LOG</div>
+      <div id="ev-log" style="font-size:.64rem;line-height:1.9;max-height:110px;overflow:hidden"></div>
+    </div>
+    <div class="panel" style="padding:.9rem">
+      <div style="font-size:.6rem;color:rgba(255,230,0,.45);letter-spacing:.2em;margin-bottom:.4rem">NETWORK</div>
+      <canvas id="net-cvs" style="width:100%;height:80px"></canvas>
+    </div>
+  </div>`;
+  [['sp1','PACKETS/SEC',14872,'var(--g)'],['sp2','NODES',247,'var(--c)'],['sp3','THREATS',1337,'var(--r)']].forEach(([id,lbl,target,col])=>{
+    let v=0;const el=$(id);
+    function anim(){v=Math.min(v+Math.ceil(target/60),target);el.innerHTML=`<div style="font-family:'Orbitron',sans-serif;font-size:clamp(1.3rem,2.5vw,2rem);color:${col};text-shadow:0 0 8px ${col};font-weight:900">${v.toLocaleString()}</div><div style="font-size:.58rem;color:rgba(255,255,255,.28);letter-spacing:.2em;margin-top:.2rem">${lbl}</div>`;if(v<target)requestAnimationFrame(anim);}
+    anim();
+  });
+  const ss=$('sys-st');
+  [['NEURAL NET','var(--g)','ACTIVE'],['TOR CIRCUIT','var(--g)','ONLINE'],['ENCRYPTION','var(--c)','AES-256'],['KILLSWITCH','var(--y)','ARMED'],['TRACE BLOCK','var(--g)','ENABLED']].forEach(([n,c,v])=>{
+    const d=document.createElement('div');d.style.cssText='display:flex;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.04);padding:.28rem 0;font-size:.63rem';
+    d.innerHTML=`<span style="color:rgba(255,255,255,.35)">${n}</span><span style="color:${c};text-shadow:0 0 6px ${c}">${v}</span>`;ss.appendChild(d);
+  });
+  const cc=$('cpu-cvs'),cCtx=cc.getContext('2d');let cpuH=Array(40).fill(25);
+  function drawCPU(){cc.width=cc.offsetWidth;cc.height=80;const W=cc.width,H=80;cCtx.clearRect(0,0,W,H);cCtx.beginPath();cpuH.forEach((v,i)=>{const x=(i/(cpuH.length-1))*W,y=H-(v/100)*H;i===0?cCtx.moveTo(x,y):cCtx.lineTo(x,y);});cCtx.strokeStyle='#00ff88';cCtx.lineWidth=1.2;cCtx.shadowColor='#00ff88';cCtx.shadowBlur=6;cCtx.stroke();cCtx.shadowBlur=0;cCtx.lineTo(W,H);cCtx.lineTo(0,H);cCtx.fillStyle='rgba(0,255,136,.07)';cCtx.fill();}
+  const nc=$('net-cvs'),nCtx=nc.getContext('2d');let netH=Array(40).fill(30).map(()=>20+Math.random()*40);
+  function drawNet(){nc.width=nc.offsetWidth;nc.height=80;const W=nc.width,H=80;nCtx.clearRect(0,0,W,H);nCtx.beginPath();netH.forEach((v,i)=>{const x=(i/(netH.length-1))*W,y=H-(v/100)*H;i===0?nCtx.moveTo(x,y):nCtx.lineTo(x,y);});nCtx.strokeStyle='#ffe600';nCtx.lineWidth=1.2;nCtx.shadowColor='#ffe600';nCtx.shadowBlur=5;nCtx.stroke();nCtx.shadowBlur=0;}
+  const LOG=[['var(--g)','[OK]   TOR node rotated → Frankfurt'],['var(--y)','[WARN] Port scan detected'],['var(--r)','[CRIT] SSH brute-force attempt'],['var(--c)','[INFO] 14,872 packets captured'],['var(--g)','[OK]   Firewall rule updated']];
+  const evLog=$('ev-log');
+  if(dashIv)clearInterval(dashIv);
+  dashIv=setInterval(()=>{
+    cpuH.shift();cpuH.push(15+Math.random()*72);netH.shift();netH.push(20+Math.random()*60);drawCPU();drawNet();
+    if(Math.random()>.55){const e=LOG[Math.floor(Math.random()*LOG.length)];const ts=new Date().toLocaleTimeString('en-US',{hour12:false});const d=document.createElement('div');d.style.cssText=`color:${e[0]};animation:slideIn .2s ease`;d.textContent=`${ts}  ${e[1]}`;evLog.prepend(d);while(evLog.children.length>6)evLog.lastChild?.remove();}
+  },900);
+  drawCPU();drawNet();
+}
+
+/* ══════════════════════════════════════════════
+   PAGE 3 — TERMINAL
+══════════════════════════════════════════════ */
+let termH=[{t:'sys',v:'HACKER_OS v4.2.1 — Interactive Shell'},{t:'sys',v:'Type "help" for commands.'}],cmdH=[],hIdx=-1;
+const CMDS={
+  help:()=>['Commands: help · whoami · ls · date · ping · skills · hack · clear · status'],
+  whoami:()=>['ghost@hacker-os','UID=0(root) GID=0(root)'],
+  ls:()=>['/etc/shadow  /root/.ssh  /proc/keys','exploit.py  neural.bin  secrets.gpg'],
+  date:()=>[new Date().toString()],
+  ping:()=>['PING 8.8.8.8 via TOR ...','64 bytes: icmp_seq=1 ttl=56 time=38ms  [exit: Tokyo]'],
+  skills:()=>['JavaScript ████████████░ 92%','Python     █████████████ 90%','Rust       ████████████░ 74%','TypeScript ████████████░ 88%'],
+  hack:()=>['[*] Scanning target...','[*] Exploiting entry points...','████████████████ 100%','[+] Root shell obtained.'],
+  status:()=>['TOR: ACTIVE  VPN: ONLINE  CPU: 34%  RAM: 12.4GB'],
+};
+function renderTerminal(root){
+  root.innerHTML=`<div style="height:100%;display:flex;flex-direction:column">
+    <div class="panel" style="flex:1;display:flex;flex-direction:column;overflow:hidden">
+      <div class="panel-bar"><span style="color:#ff5f57">●</span><span style="color:#febc2e">●</span><span style="color:#28c840">●</span><span style="margin-left:.5rem">ghost@hacker-os — terminal</span></div>
+      <div id="term-out" style="flex:1;overflow-y:auto;padding:.9rem 1.1rem;font-size:clamp(.65rem,1.3vw,.82rem);line-height:1.9"></div>
+      <div style="display:flex;align-items:center;padding:.6rem 1.1rem;border-top:1px solid rgba(0,255,136,.12);gap:.6rem">
+        <span style="color:var(--g);text-shadow:0 0 6px var(--g);font-size:.8rem">root@ghost:~#</span>
+        <input type="text" id="term-in" placeholder="type a command..."/>
+        <button class="cyber-btn" id="term-run" style="color:var(--g);border-color:var(--g);font-size:.65rem;padding:.4rem .9rem">RUN</button>
+      </div>
+    </div>
+  </div>`;
+  const out=$('term-out'),inp=$('term-in');
+  function renderT(){out.innerHTML='';termH.forEach(h=>{const d=document.createElement('div');d.style.color=h.t==='cmd'?'var(--g)':h.t==='err'?'var(--r)':h.t==='sys'?'var(--c)':'rgba(255,255,255,.6)';d.textContent=h.v;out.appendChild(d);});out.scrollTop=out.scrollHeight;}
+  function runCmd(){
+    const cmd=inp.value.trim().toLowerCase();if(!cmd)return;
+    if(cmd==='clear'){termH=[{t:'sys',v:'Terminal cleared.'}];renderT();inp.value='';return;}
+    termH.push({t:'cmd',v:`root@ghost:~# ${cmd}`});
+    const fn=CMDS[cmd];
+    if(!fn)termH.push({t:'err',v:`command not found: ${cmd}. Type "help".`});
+    else fn().forEach(l=>termH.push({t:'out',v:l}));
+    cmdH.unshift(cmd);hIdx=-1;inp.value='';renderT();
+  }
+  inp.addEventListener('keydown',e=>{
+    if(e.key==='Enter')runCmd();
+    if(e.key==='ArrowUp'){const i=Math.min(hIdx+1,cmdH.length-1);hIdx=i;inp.value=cmdH[i]||'';}
+    if(e.key==='ArrowDown'){const i=Math.max(hIdx-1,-1);hIdx=i;inp.value=i===-1?'':cmdH[i];}
+  });
+  $('term-run').onclick=runCmd;renderT();setTimeout(()=>inp.focus(),100);
+}
+
+/* ══════════════════════════════════════════════
+   PAGE 4 — PARTICLES
+══════════════════════════════════════════════ */
+let pAnim=null;
+function renderMatrix(root){
+  root.innerHTML=`<div style="position:relative;height:100%;display:flex;align-items:center;justify-content:center" id="p-wrap">
+    <canvas id="part-cvs" style="position:absolute;inset:0;width:100%;height:100%"></canvas>
+    <div style="position:relative;z-index:2;text-align:center;pointer-events:none">
+      <div class="glitch-wrap" data-t="PARTICLE FIELD" style="font-family:'Orbitron',sans-serif;font-size:clamp(1.8rem,5vw,3.5rem);font-weight:900;letter-spacing:.12em;color:var(--g);text-shadow:0 0 6px var(--g),0 0 24px var(--g)55">PARTICLE FIELD</div>
+      <div style="font-size:.67rem;letter-spacing:.35em;color:rgba(0,229,255,.45);margin-top:.5rem">MOVE YOUR CURSOR — PARTICLES REPEL</div>
+      <div style="display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;margin-top:.8rem">
+        <span class="tag">canvas</span><span class="tag">raf loop</span><span class="tag">vector math</span><span class="tag">pure JS</span>
+      </div>
+    </div>
+  </div>`;
+  const cvs=$('part-cvs'),ctx=cvs.getContext('2d');
+  let W,H,pts=[];
+  function init(){W=cvs.width=cvs.offsetWidth;H=cvs.height=cvs.offsetHeight;pts=Array.from({length:140},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.6,vy:(Math.random()-.5)*.6,r:Math.random()*1.6+.4,col:Math.random()>.65?'#00e5ff':'#00ff88'}));}
+  try{new ResizeObserver(init).observe(cvs);}catch(e){}init();
+  let lx=-999,ly=-999;
+  document.getElementById('p-wrap').addEventListener('mousemove',e=>{const r=cvs.getBoundingClientRect();lx=e.clientX-r.left;ly=e.clientY-r.top;});
+  document.getElementById('p-wrap').addEventListener('mouseleave',()=>{lx=-999;ly=-999;});
+  if(pAnim)cancelAnimationFrame(pAnim);
+  function frame(){
+    ctx.clearRect(0,0,W,H);
+    pts.forEach(p=>{
+      const dx=p.x-lx,dy=p.y-ly,d=Math.hypot(dx,dy);
+      if(d<105&&d>0){const f=(105-d)/105*3.8;p.vx+=(dx/d)*f*.05;p.vy+=(dy/d)*f*.05;}
+      p.vx*=.969;p.vy*=.969;p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=p.col;ctx.shadowColor=p.col;ctx.shadowBlur=9;ctx.fill();ctx.shadowBlur=0;
+    });
+    for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){const d=Math.hypot(pts[i].x-pts[j].x,pts[i].y-pts[j].y);if(d<115){ctx.beginPath();ctx.strokeStyle=`rgba(0,255,136,${(1-d/115)*.2})`;ctx.lineWidth=.6;ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);ctx.stroke();}}
+    pAnim=requestAnimationFrame(frame);
+  }
+  frame();
+}
+
+/* ══════════════════════════════════════════════
+   PAGE 5 — CRYPTO
+══════════════════════════════════════════════ */
+let cPrices=[{sym:'BTC',name:'Bitcoin',price:67420.50,col:'#ffe600'},{sym:'ETH',name:'Ethereum',price:3892.17,col:'#bf00ff'},{sym:'SOL',name:'Solana',price:182.43,col:'#00e5ff'},{sym:'XRP',name:'Ripple',price:0.6219,col:'#00ff88'},{sym:'ADA',name:'Cardano',price:0.4873,col:'#ff003c'}];
+let cHist={},cIv=null;
+cPrices.forEach(p=>{cHist[p.sym]=Array.from({length:24},()=>p.price*(.96+Math.random()*.08));});
+function renderCrypto(root){
+  root.innerHTML=`<div style="display:flex;flex-direction:column;gap:.7rem;height:100%;overflow-y:auto">
+    <div style="text-align:center;padding:.4rem 0">
+      <div style="font-family:'Orbitron',sans-serif;font-size:clamp(1.1rem,3vw,1.8rem);font-weight:900;color:var(--y);text-shadow:0 0 8px var(--y),0 0 24px var(--y)55;letter-spacing:.15em">CRYPTO MONITOR</div>
+      <div style="font-size:.58rem;letter-spacing:.3em;color:rgba(255,230,0,.35);margin-top:.2rem">LIVE SIMULATED FEED</div>
+    </div>
+    <div id="clist"></div>
+  </div>`;
+  function renderList(){
+    const list=$('clist');if(!list)return;list.innerHTML='';
+    cPrices.forEach(p=>{
+      const pts=cHist[p.sym]||[];const mn=Math.min(...pts),mx=Math.max(...pts);
+      const toY=v=>38-((v-mn)/(mx-mn+.001))*34;
+      const last=pts[pts.length-1]||p.price,prev=pts[pts.length-2]||p.price,up=last>=prev,pct=((last-prev)/prev*100).toFixed(2);
+      const div=document.createElement('div');div.className='panel';div.style.cssText='padding:.85rem 1.1rem;margin-bottom:.6rem';
+      div.innerHTML=`<div style="display:flex;align-items:center;gap:.9rem">
+        <div style="font-family:'Orbitron',sans-serif;font-size:1rem;color:${p.col};text-shadow:0 0 8px ${p.col};font-weight:900;width:42px">${p.sym}</div>
+        <div style="flex:1"><div style="font-family:'Rajdhani',sans-serif;font-size:.7rem;color:rgba(255,255,255,.3)">${p.name}</div></div>
+        <svg width="85" height="40" style="flex-shrink:0"><polyline points="${pts.map((v,i)=>`${(i/(pts.length-1))*85},${toY(v)}`).join(' ')}" fill="none" stroke="${up?'#00ff88':'#ff003c'}" stroke-width="1.3" style="filter:drop-shadow(0 0 3px ${up?'#00ff88':'#ff003c'})"/></svg>
+        <div style="text-align:right;min-width:90px">
+          <div style="font-size:.84rem;color:white;font-family:'Share Tech Mono',monospace">$${last.toLocaleString(undefined,{maximumFractionDigits:4})}</div>
+          <div style="font-size:.68rem;color:${up?'#00ff88':'#ff003c'};text-shadow:0 0 6px ${up?'#00ff88':'#ff003c'}">${up?'▲':'▼'} ${Math.abs(pct)}%</div>
+        </div>
+      </div>`;
+      list.appendChild(div);
+    });
+  }
+  renderList();
+  if(cIv)clearInterval(cIv);
+  cIv=setInterval(()=>{cPrices=cPrices.map(p=>{const d=(Math.random()-.48)*p.price*.004,np=Math.max(p.price+d,.001);cHist[p.sym]=[...cHist[p.sym].slice(1),+np.toFixed(p.price>1?2:4)];return{...p,price:+np.toFixed(p.price>1?2:4)};});renderList();},1600);
+}
+
+/* ══════════════════════════════════════════════
+   PAGE 6 — SKILLS
+══════════════════════════════════════════════ */
+function renderSkills(root){
+  const CATS=[
+    {cat:'FRONTEND',col:'var(--c)',items:[['React',92,'#00e5ff'],['TypeScript',88,'#00e5ff'],['CSS/GSAP',85,'#bf00ff'],['Three.js',72,'#00e5ff']]},
+    {cat:'BACKEND', col:'var(--g)',items:[['Node.js',88,'#00ff88'],['Python',90,'#ffe600'],['Rust',74,'#ff6b00'],['Go',68,'#00e5ff']]},
+    {cat:'DEVOPS',  col:'var(--p)',items:[['Docker',82,'#00e5ff'],['Kubernetes',70,'#00e5ff'],['AWS',78,'#ffe600'],['Terraform',65,'#bf00ff']]},
+  ];
+  root.innerHTML=`<div style="display:flex;flex-direction:column;gap:.8rem;height:100%;overflow-y:auto">
+    <div style="text-align:center;padding:.3rem 0">
+      <div style="font-family:'Orbitron',sans-serif;font-size:clamp(1.1rem,3vw,1.8rem);font-weight:900;color:var(--p);text-shadow:0 0 8px var(--p),0 0 24px var(--p)55;letter-spacing:.15em">SKILL MATRIX</div>
+      <div style="font-size:.58rem;letter-spacing:.3em;color:rgba(191,0,255,.35);margin-top:.2rem">COMPETENCY INDEX v2026</div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.8rem">
+      ${CATS.map(cat=>`<div class="panel" style="padding:1.1rem">
+        <div style="font-family:'Orbitron',sans-serif;font-size:.65rem;color:${cat.col};letter-spacing:.2em;margin-bottom:.9rem">${cat.cat}</div>
+        ${cat.items.map(([name,pct,col])=>`<div style="display:flex;align-items:center;gap:.8rem;margin-bottom:.65rem">
+          <span style="width:68px;font-size:.62rem;color:rgba(255,255,255,.38);text-transform:uppercase">${name}</span>
+          <div style="flex:1;height:3px;background:rgba(255,255,255,.07);border-radius:99px;overflow:hidden"><div class="ba" data-pct="${pct}" data-col="${col}" style="height:100%;border-radius:99px;background:${col};box-shadow:0 0 6px ${col};width:0%;transition:width 1.4s cubic-bezier(.22,1,.36,1)"></div></div>
+          <span style="width:32px;text-align:right;font-size:.6rem;color:rgba(255,255,255,.28)">${pct}%</span>
+        </div>`).join('')}
+      </div>`).join('')}
+    </div>
+    <div class="panel" style="padding:1.1rem">
+      <div style="font-size:.6rem;color:rgba(0,255,136,.45);letter-spacing:.2em;margin-bottom:.8rem">TOOLS & ECOSYSTEM</div>
+      <div style="display:flex;flex-wrap:wrap;gap:.4rem">${['React','TypeScript','Node.js','Python','Rust','Go','Docker','Kubernetes','AWS','Redis','PostgreSQL','GraphQL','WebSockets','Three.js','WASM','Terraform','Linux','Git','MongoDB','Next.js'].map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+    </div>
+  </div>`;
+  setTimeout(()=>root.querySelectorAll('.ba').forEach(b=>{b.style.width=b.dataset.pct+'%';}),120);
+}
+
+/* ══════════════════════════════════════════════
+   PAGE 7 — WAVEFORM
+══════════════════════════════════════════════ */
+let wAnim=null;
+function renderWave(root){
+  root.innerHTML=`<div style="display:flex;flex-direction:column;gap:.8rem;height:100%;overflow-y:auto">
+    <div style="text-align:center;padding:.3rem 0">
+      <div style="font-family:'Orbitron',sans-serif;font-size:clamp(1.1rem,3vw,1.8rem);font-weight:900;color:var(--c);text-shadow:0 0 8px var(--c),0 0 24px var(--c)55;letter-spacing:.15em">SIGNAL ANALYZER</div>
+    </div>
+    <div class="panel" style="padding:1rem"><canvas id="wave-cvs" style="width:100%;height:140px"></canvas></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.8rem">
+      <div class="panel" style="padding:1rem">
+        <div style="font-size:.6rem;color:rgba(0,255,136,.5);letter-spacing:.2em;margin-bottom:.6rem">FREQUENCY</div>
+        <div id="fv" style="font-family:'Orbitron',sans-serif;font-size:1.8rem;font-weight:900;color:var(--g);text-shadow:0 0 8px var(--g);margin-bottom:.6rem">440 Hz</div>
+        <input type="range" id="fs" min="20" max="2000" value="440"/>
+      </div>
+      <div class="panel" style="padding:1rem">
+        <div style="font-size:.6rem;color:rgba(255,230,0,.5);letter-spacing:.2em;margin-bottom:.6rem">AMPLITUDE</div>
+        <div id="av" style="font-family:'Orbitron',sans-serif;font-size:1.8rem;font-weight:900;color:var(--y);text-shadow:0 0 8px var(--y);margin-bottom:.6rem">80%</div>
+        <input type="range" id="as" min="0" max="100" value="80"/>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem">
+      ${[['SIGNAL','SINE','var(--g)'],['RATE','44.1kHz','var(--c)'],['DEPTH','24-bit','var(--p)'],['LATENCY','4.2ms','var(--y)']].map(([l,v,c])=>`<div class="panel" style="padding:.7rem;text-align:center"><div style="font-size:.52rem;color:${c}88;letter-spacing:.15em;margin-bottom:.25rem">${l}</div><div style="font-family:'Orbitron',sans-serif;font-size:.82rem;color:${c};text-shadow:0 0 8px ${c}">${v}</div></div>`).join('')}
+    </div>
+  </div>`;
+  const cvs=$('wave-cvs'),ctx=cvs.getContext('2d');
+  let t=0,freq=440,amp=80;
+  $('fs').oninput=e=>{freq=+e.target.value;$('fv').textContent=freq+' Hz';};
+  $('as').oninput=e=>{amp=+e.target.value;$('av').textContent=amp+'%';};
+  if(wAnim)cancelAnimationFrame(wAnim);
+  function draw(){
+    cvs.width=cvs.offsetWidth;cvs.height=140;const W=cvs.width,H=140;ctx.clearRect(0,0,W,H);
+    [[0,'#00ff88',.8],[1,'#00e5ff',.5],[2,'#bf00ff',.35]].forEach(([off,col,aS])=>{
+      ctx.beginPath();for(let x=0;x<W;x++){const y=H/2+Math.sin((x/W)*Math.PI*2*(freq/220)+t+off)*H*aS*(amp/100)*.35+Math.sin((x/W)*Math.PI*8+t*1.4)*H*.04;x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+      ctx.strokeStyle=col+'aa';ctx.lineWidth=1.5;ctx.shadowColor=col;ctx.shadowBlur=7;ctx.stroke();ctx.shadowBlur=0;
+    });
+    t+=.025;wAnim=requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+/* ══════════════════════════════════════════════
+   PAGE 8 — DECODE
+══════════════════════════════════════════════ */
+const POOL='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%?!';
+const DWORDS=['INITIATE','PROTOCOL','ZERO//ONE','HACKER','REACTIVE','SYSTEM'];
+let dIdx=0,dIv=null,dScr=null;
+window.triggerDecode=function(){
+  const stage=$('decode-stage');if(!stage)return;
+  const word=DWORDS[dIdx],chars=word.split('');
+  const spans=chars.map(()=>{const s=document.createElement('span');s.textContent=POOL[Math.floor(Math.random()*POOL.length)];s.style.cssText='color:rgba(0,255,136,.3);min-width:.6em;display:inline-block;text-align:center;transition:color .1s';return s;});
+  stage.innerHTML='';spans.forEach(s=>stage.appendChild(s));
+  if(dScr)clearInterval(dScr);
+  dScr=setInterval(()=>spans.forEach(s=>{if(!s.dataset.locked)s.textContent=POOL[Math.floor(Math.random()*POOL.length)];}),50);
+  chars.forEach((c,i)=>setTimeout(()=>{spans[i].textContent=c;spans[i].style.color='var(--g)';spans[i].style.textShadow='0 0 6px var(--g),0 0 20px var(--g)66';spans[i].dataset.locked='1';if(i===chars.length-1)clearInterval(dScr);},300+i*70));
+};
+function renderDecode(root){
+  root.innerHTML=`<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:1.2rem;text-align:center">
+    <div style="font-size:.6rem;letter-spacing:.4em;color:rgba(191,0,255,.45);text-transform:uppercase">// viral decode effect</div>
+    <div id="decode-stage" style="font-family:'Orbitron',sans-serif;font-size:clamp(2rem,7vw,4.5rem);font-weight:900;letter-spacing:.14em;min-height:1.3em"></div>
+    <div style="font-size:.65rem;letter-spacing:.25em;color:rgba(0,229,255,.35);text-transform:uppercase">characters scramble then lock left → right</div>
+    <div style="display:flex;gap:.8rem;flex-wrap:wrap;justify-content:center">
+      <button class="cyber-btn" onclick="triggerDecode()" style="color:var(--p);border-color:var(--p);box-shadow:0 0 8px var(--p)44">↺ REPLAY</button>
+      <button class="cyber-btn" onclick="dIdx=(dIdx+1)%${DWORDS.length};triggerDecode()" style="color:var(--c);border-color:var(--c)">NEXT WORD →</button>
+    </div>
+    <div style="height:1px;width:min(300px,60%);background:linear-gradient(90deg,transparent,var(--g),transparent);box-shadow:0 0 6px var(--g)"></div>
+    <div style="display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center"><span class="tag">decode anim</span><span class="tag">state machine</span><span class="tag">pure JS</span></div>
+  </div>`;
+  triggerDecode();
+  if(dIv)clearInterval(dIv);
+  dIv=setInterval(()=>{dIdx=(dIdx+1)%DWORDS.length;triggerDecode();},3200);
+}
+
+/* ══════════════════════════════════════════════
+   PAGE 9 — ABOUT
+══════════════════════════════════════════════ */
+function renderAbout(root){
+  root.innerHTML=`<div style="display:flex;flex-direction:column;gap:.9rem;height:100%;overflow-y:auto">
+    <div class="panel" style="padding:1.5rem;text-align:center">
+      <div style="font-size:.62rem;letter-spacing:.4em;color:rgba(191,0,255,.45);text-transform:uppercase;margin-bottom:.6rem">// identity.profile</div>
+      <div class="glitch-wrap" data-t="GHOST@HACKER-OS" style="font-family:'Orbitron',sans-serif;font-size:clamp(1.4rem,4vw,2.8rem);font-weight:900;color:var(--g);text-shadow:0 0 8px var(--g),0 0 30px var(--g)55;letter-spacing:.12em">GHOST@HACKER-OS</div>
+      <div style="font-family:'Rajdhani',sans-serif;font-size:.85rem;color:rgba(255,255,255,.4);letter-spacing:.25em;margin-top:.4rem">FULL-STACK · HACKER · CREATIVE ENGINEER</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.9rem">
+      <div class="panel" style="padding:1.2rem">
+        <div style="font-family:'Orbitron',sans-serif;font-size:.62rem;color:rgba(0,229,255,.7);letter-spacing:.2em;margin-bottom:.7rem">PROFILE</div>
+        <p style="font-family:'Rajdhani',sans-serif;font-size:.9rem;line-height:1.8;color:rgba(255,255,255,.5)">A digital ghost operating at the intersection of design and systems. Architect of reactive interfaces, hacker of creative constraints, builder of things that feel alive.</p>
+        <div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.8rem">${['React','Rust','Go','Canvas','TypeScript','Python'].map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+      </div>
+      <div class="panel" style="padding:1.2rem">
+        <div style="font-family:'Orbitron',sans-serif;font-size:.62rem;color:rgba(191,0,255,.7);letter-spacing:.2em;margin-bottom:.7rem">MISSION</div>
+        ${[['Build','reactive, performant UIs'],['Explore','generative art & canvas'],['Automate','boring tasks with Python'],['Ship','things that actually matter'],['Hack','every creative constraint']].map(([v,r])=>`<div style="font-size:.72rem;line-height:2.1;color:rgba(255,255,255,.45);font-family:'Share Tech Mono',monospace"><span style="color:var(--p)">${v}</span> ${r}</div>`).join('')}
+      </div>
+    </div>
+    <div class="panel" style="overflow:hidden">
+      <div class="panel-bar"><span style="color:#ff5f57">●</span><span style="color:#febc2e">●</span><span style="color:#28c840">●</span><span style="margin-left:.5rem">auto_reporter.py</span><span style="margin-left:auto;border:1px solid rgba(255,230,0,.3);border-radius:99px;padding:.1rem .4rem;font-size:.56rem;color:var(--y)">PYTHON 3.x</span></div>
+      <pre style="padding:1rem 1.3rem;font-size:clamp(.62rem,1.2vw,.78rem);line-height:1.9;overflow-x:auto;font-family:'Share Tech Mono',monospace"><span style="color:#6272a4"># Auto Screenshot Reporter — captures every 30s, emails hourly</span>
+<span style="color:#ff79c6">import</span> <span style="color:#8be9fd">pyautogui</span>, <span style="color:#8be9fd">schedule</span>, <span style="color:#8be9fd">smtplib</span>
+<span style="color:#ff79c6">from</span> <span style="color:#8be9fd">datetime</span> <span style="color:#ff79c6">import</span> datetime
+
+<span style="color:#ff79c6">def</span> <span style="color:#50fa7b">capture</span>():
+    ts = datetime.<span style="color:#50fa7b">now</span>().<span style="color:#50fa7b">strftime</span>(<span style="color:#f1fa8c">"%H%M%S"</span>)
+    <span style="color:#8be9fd">pyautogui</span>.<span style="color:#50fa7b">screenshot</span>(f<span style="color:#f1fa8c">"screen_{ts}.png"</span>)
+
+schedule.every(<span style="color:#bd93f9">30</span>).seconds.<span style="color:#50fa7b">do</span>(capture)
+<span style="color:#ff79c6">while</span> <span style="color:#bd93f9">True</span>:
+    schedule.<span style="color:#50fa7b">run_pending</span>()
+    time.<span style="color:#50fa7b">sleep</span>(<span style="color:#bd93f9">1</span>)</pre>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem">
+      ${[['COMMITS','1,247','var(--g)'],['PROJECTS','38','var(--c)'],['COFFEES','∞','var(--y)']].map(([l,v,c])=>`<div class="panel" style="text-align:center;padding:1rem"><div style="font-family:'Orbitron',sans-serif;font-size:clamp(1.4rem,3vw,2rem);color:${c};text-shadow:0 0 8px ${c},0 0 24px ${c}55;font-weight:900">${v}</div><div style="font-size:.58rem;color:rgba(255,255,255,.28);letter-spacing:.2em;margin-top:.25rem">${l}</div></div>`).join('')}
+    </div>
+  </div>`;
+}
+
+/* ── RENDER MAP & INIT ── */
+const RENDERS={boot:renderBoot,dash:renderDash,terminal:renderTerminal,matrix:renderMatrix,crypto:renderCrypto,skills:renderSkills,wave:renderWave,decode:renderDecode,about:renderAbout};
+go('boot');
+</script>
+</body>
+</html>
